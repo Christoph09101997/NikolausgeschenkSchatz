@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corpse Bride™ Virtual Challenge – Für mein Engelchen</title>
+<style>
+  :root {
+    --bg-primary: #0b1120;
+    --bg-secondary: #131c31;
+    --card-bg: rgba(19, 28, 49, 0.88);
+    --card-border: rgba(125, 211, 252, 0.25);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --gold: #e2e8f0;
+    --step-bg: rgba(15, 23, 42, 0.65);
+    --step-done-bg: rgba(56, 189, 248, 0.14);
+    --moon-color: #e2e8f0;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  }
+
+  body.light-mode {
+    --bg-primary: #f4efe6;
+    --bg-secondary: #e8dfd1;
+    --card-bg: #fcfaf5;
+    --card-border: #c7bba8;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --accent-glow: rgba(2, 132, 199, 0.2);
+    --gold: #334155;
+    --step-bg: #f8f5ee;
+    --step-done-bg: rgba(2, 132, 199, 0.08);
+    --moon-color: transparent;
+    --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(circle at 80% 15%, #1e293b 0%, var(--bg-primary) 65%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
+    line-height: 1.65;
+    transition: background 0.4s ease, color 0.4s ease;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body.light-mode {
+    background: var(--bg-primary);
+  }
+
+  /* Dekorativer Vollmond im Nachtmodus */
+  .moon {
+    position: fixed;
+    top: 40px;
+    right: 8%;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 70%, #94a3b8 100%);
+    box-shadow: 0 0 60px rgba(226, 232, 240, 0.35), 0 0 120px rgba(56, 189, 248, 0.2);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.85;
+    transition: opacity 0.4s ease;
+  }
+
+  body.light-mode .moon {
+    opacity: 0;
+  }
+
+  .container {
+    max-width: 740px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 2.75rem 2.5rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(8px);
+  }
+
+  .ornament {
+    text-align: center;
+    color: var(--accent);
+    letter-spacing: 0.35em;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.85;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  h1 {
+    font-size: 2.05rem;
+    font-weight: normal;
+    letter-spacing: 0.03em;
+    color: var(--text-main);
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1.05rem;
+  }
+
+  /* Fortschrittsbalken */
+  .progress-section {
+    background: var(--step-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 2rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  .progress-header strong {
+    color: var(--accent);
+    font-size: 0.98rem;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 999px;
+    position: relative;
+    overflow: visible;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  .butterfly-marker {
+    position: absolute;
+    top: -11px;
+    left: 0%;
+    transform: translateX(-50%);
+    font-size: 1.35rem;
+    transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+    user-select: none;
+  }
+
+  .letter-body p {
+    margin-bottom: 1.15rem;
+    font-size: 1.05rem;
+  }
+
+  .salutation {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .stages {
+    margin: 1.85rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stage-card {
+    background: var(--step-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.15rem 1.3rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .stage-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .stage-card.completed {
+    background: var(--step-done-bg);
+    border-color: var(--accent);
+  }
+
+  .checkbox-custom {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+    font-size: 0.95rem;
+    color: #0b1120;
+    background: transparent;
+    transition: background 0.2s ease;
+  }
+
+  .stage-card.completed .checkbox-custom {
+    background: var(--accent);
+  }
+
+  .stage-content h3 {
+    font-size: 1.08rem;
+    color: var(--text-main);
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .km-badge {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .stage-content p {
+    margin: 0;
+    font-size: 0.98rem;
+    color: var(--text-muted);
+  }
+
+  .stage-card.completed .stage-content p {
+    color: var(--text-main);
+  }
+
+  .stage-card.finale {
+    border-width: 1.5px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+  }
+
+  .closing {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .signature {
+    margin-top: 1rem;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+
+  footer.controls {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--card-border);
+    display: flex;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  button.btn {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.84rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--step-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button.btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 1.75rem 1.25rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+    }
+  }
+
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #111827 !important;
+      padding: 0;
+    }
+    .moon, footer.controls {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      background: #ffffff !important;
+      max-width: 100%;
+    }
+    .stage-card, .progress-section {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      break-inside: avoid;
+    }
+    .stage-content p, .progress-header {
+      color: #334155 !important;
+    }
+    .salutation, .subtitle, .signature, .km-badge {
+      color: #0369a1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="moon" aria-hidden="true"></div>
+
+<main class="container">
+  <div class="ornament">✦ 🦋 ✦</div>
+  <header>
+    <h1>Corpse Bride™ Virtual Challenge</h1>
+    <div class="subtitle">97 gemeinsame Kilometer zwischen den Welten – und ein großes Festmahl am Ziel</div>
+  </header>
+
+  <section class="progress-section" aria-label="Fortschrittsanzeige">
+    <div class="progress-header">
+      <span>Gemeinsamer Fortschritt</span>
+      <strong id="progress-label">0 / 97 km (0 %)</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+      <div class="butterfly-marker" id="butterfly-marker" aria-hidden="true">🦋</div>
+    </div>
+  </section>
+
+  <section class="letter-body">
+    <p class="salutation">Mein liebes Engelchen,</p>
+    <p>
+      zum Nikolaus schenke ich dir nicht einfach nur Laufkilometer, sondern eine gemeinsame Reise durch Nebel, Mondlicht und skurrile Genüsse. Vor uns liegen <strong>97 Kilometer</strong> bis zu deiner offiziellen <em>Corpse Bride</em>-Medaille – und dein Hasi wird bei <strong>jedem einzelnen Kilometer</strong> direkt an deiner Seite mitlaufen.
+    </p>
+    <p>
+      Damit der Weg dorthin genauso unvergesslich wird wie das Ziel, warten nach unseren Etappen kleine Belohnungen auf dich:
+    </p>
+  </section>
+
+  <section class="stages" aria-label="Etappen und Belohnungen">
+    <div class="stage-card" data-km="25" data-step="1" onclick="toggleStep(1)">
+      <div class="checkbox-custom" id="check-1"></div>
+      <div class="stage-content">
+        <h3>Etappe 1: Das Geflüster der Unterwelt <span class="km-badge">25 km</span></h3>
+        <p><strong>Belohnung:</strong> Ein selbst gekochtes Unterwelt-Süppchen mit knusprigen „Knochen-Snacks“ – ganz ohne unliebsame Überraschungen im Teller, versprochen.</p>
+      </div>
+    </div>
+
+    <div class="stage-card" data-km="50" data-step="2" onclick="toggleStep(2)">
+      <div class="checkbox-custom" id="check-2"></div>
+      <div class="stage-content">
+        <h3>Etappe 2: Das große Halbzeit-Dinner <span class="km-badge">50 km · Halbzeit!</span></h3>
+        <p><strong>Belohnung:</strong> Ein herzhaftes Mitternachts-Mahl bei Kerzenschein (dunkle Pasta oder Pilz-Risotto) – gekrönt von einem himmlisch-düsteren Dessert im Zeichen der blauen Schmetterlinge, um Kraft für die zweite Hälfte zu sammeln.</p>
+      </div>
+    </div>
+
+    <div class="stage-card" data-km="75" data-step="3" onclick="toggleStep(3)">
+      <div class="checkbox-custom" id="check-3"></div>
+      <div class="stage-content">
+        <h3>Etappe 3: Auszeit in der Unterwelt <span class="km-badge">75 km</span></h3>
+        <p><strong>Belohnung:</strong> Ein entspannter Abend auf der Couch mit passenden <em>Corpse Bride</em>-Snacks (und vielleicht dem Film dazu) – inklusive einer ausgiebigen Massage für unsere müden Laufbeine vor dem Endspurt.</p>
+      </div>
+    </div>
+
+    <div class="stage-card finale" data-km="97" data-step="4" onclick="toggleStep(4)">
+      <div class="checkbox-custom" id="check-4"></div>
+      <div class="stage-content">
+        <h3>Das große Finale: Das Hochzeitsbankett hinter alten Burgmauern <span class="km-badge">97 km · Ziel!</span></h3>
+        <p><strong>Belohnung:</strong> Wenn unser letzter gemeinsamer Kilometer geschafft ist und deine Medaille auf dem Weg zu dir ist, entführe ich dich auf eine Reise in eine andere Zeit. Hinter historischen Burgmauern und in mittelalterlicher Schänken-Atmosphäre erwartet uns unser eigenes großes Festmahl – ganz im Stil der Unterwelt, nur deutlich gemütlicher.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <p>Ich freue mich auf jeden gemeinsamen Schritt, unsere Etappen-Abende – und auf das große Finale mit dir!</p>
+    <div class="signature">
+      Alles Liebe zum Nikolaus,<br>
+      Dein Hasi
+    </div>
+  </section>
+
+  <footer class="controls">
+    <button class="btn" type="button" onclick="toggleTheme()" id="theme-btn">☀️ Helle Druck-Ansicht</button>
+    <button class="btn" type="button" onclick="window.print()">🖨️ Drucken / Als PDF speichern</button>
+  </footer>
+</main>
+
+<script>
+  const STORAGE_KEY = 'corpse_bride_engelchen_hasi_v1';
+  const stepKmMap = { 1: 25, 2: 50, 3: 75, 4: 97 };
+
+  let state = {
+    completed: [],
+    lightMode: false
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.completed)) state.completed = parsed.completed;
+        if (typeof parsed.lightMode === 'boolean') state.lightMode = parsed.lightMode;
+      }
+    } catch (e) {}
+    render();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function toggleStep(step) {
+    const idx = state.completed.indexOf(step);
+    if (idx > -1) {
+      state.completed.splice(idx, 1);
+    } else {
+      state.completed.push(step);
+    }
+    saveState();
+    render();
+  }
+
+  function toggleTheme() {
+    state.lightMode = !state.lightMode;
+    saveState();
+    render();
+  }
+
+  function render() {
+    document.body.classList.toggle('light-mode', state.lightMode);
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.textContent = state.lightMode ? '🌙 Nacht-Ansicht' : '☀️ Helle Druck-Ansicht';
+
+    let maxKm = 0;
+    [1, 2, 3, 4].forEach(step => {
+      const card = document.querySelector(`.stage-card[data-step="${step}"]`);
+      const check = document.getElementById(`check-${step}`);
+      const isDone = state.completed.includes(step);
+      card.classList.toggle('completed', isDone);
+      check.textContent = isDone ? '✓' : '';
+      if (isDone && stepKmMap[step] > maxKm) {
+        maxKm = stepKmMap[step];
+      }
+    });
+
+    const percent = Math.round((maxKm / 97) * 100);
+    document.getElementById('progress-label').textContent = `${maxKm} / 97 km (${percent} %)`;
+    document.getElementById('progress-fill').style.width = `${percent}%`;
+    document.getElementById('butterfly-marker').style.left = `${percent}%`;
+  }
+
+  loadState();
+</script>
+</body>
+</html>
